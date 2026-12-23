@@ -79,3 +79,8 @@ main{max-width:var(--max);margin:auto;padding:0 36px}.hero-shell{height:480px;ma
  .filter-button{font-size:9px;padding:7px}
  .cast-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.credits-copy{display:flex;align-items:center;gap:12px;max-width:760px}
+.tmdb-credit-logo{display:inline-flex;align-items:center;flex-shrink:0}
+.tmdb-credit-logo img{display:block;width:72px;height:auto}
+@media(max-width:760px){.credits-copy{align-items:flex-start;gap:10px;flex-wrap:wrap}.tmdb-credit-logo img{width:66px}}
