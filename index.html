@@ -26,7 +26,7 @@
       <button class="nav-link" data-view="watchlist">My list <span class="nav-count" id="watchCount">0</span></button>
     </nav>
     <div class="top-actions">
-      <label class="search-wrap" for="searchInput"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search movies..." autocomplete="off"><kbd>/</kbd></label>
+      <div class="search-area"><label class="search-wrap" for="searchInput"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search movies..." autocomplete="off" aria-controls="searchSuggestions" aria-expanded="false"><kbd>/</kbd></label><div class="search-suggestions hidden" id="searchSuggestions" role="listbox" aria-label="Movie suggestions"></div></div>
       <button class="icon-button settings-button" id="openSettings" aria-label="Movie database settings" title="Connect movie database">⚙</button>
       <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
     </div>
@@ -65,9 +65,17 @@
       <button class="quick-chip language-chip" data-language="te"><span>•</span> Telugu</button>
     </section>
 
+    <section class="home-shelves" id="homeShelves" aria-label="Curated movie collections">
+      <div class="shelves-intro"><div><p class="section-overline">YOUR PERSONAL CINEMA GUIDE</p><h2>Find a story worth <em>remembering.</em></h2><p>Fresh picks, fan favourites and cinema from across India.</p></div><span class="shelves-live"><i></i> DISCOVER MODE</span></div>
+      <section class="shelf-block"><div class="shelf-heading"><div><p class="section-overline">POPULAR RIGHT NOW</p><h3>Trending this week</h3></div><button class="shelf-link" data-shelf-view="trending">See all ↗</button></div><div class="shelf-row" id="shelfTrending"><div class="shelf-placeholder">Your movie collection is loading…</div></div></section>
+      <section class="shelf-block"><div class="shelf-heading"><div><p class="section-overline">THE HIGHEST RATED</p><h3>Audience favourites</h3></div><button class="shelf-link" data-shelf-view="top_rated">See all ↗</button></div><div class="shelf-row" id="shelfTopRated"><div class="shelf-placeholder">A handpicked row of great films.</div></div></section>
+      <section class="shelf-block"><div class="shelf-heading"><div><p class="section-overline">FROM ACROSS INDIA</p><h3>Indian cinema spotlight</h3></div><button class="shelf-link" data-shelf-view="india">See all ↗</button></div><div class="shelf-row" id="shelfIndian"><div class="shelf-placeholder">Malayalam, Tamil, Hindi, Telugu and more.</div></div></section>
+      <section class="shelf-block"><div class="shelf-heading"><div><p class="section-overline">NOW ON THE BIG SCREEN</p><h3>Now playing</h3></div><button class="shelf-link" data-shelf-view="now_playing">See all ↗</button></div><div class="shelf-row" id="shelfNowPlaying"><div class="shelf-placeholder">New releases and current favourites.</div></div></section>
+    </section>
+
     <section class="catalog-section" id="catalog">
       <div class="section-heading">
-        <div><p class="section-overline" id="sectionOverline">HANDPICKED FOR YOUR NEXT MOVIE NIGHT</p><h2 id="sectionTitle">Explore the <em>collection.</em></h2><p class="section-subtitle" id="sectionSubtitle">A growing universe of films, all in one place.</p></div>
+        <div><p class="section-overline" id="sectionOverline">HANDPICKED FOR YOUR NEXT MOVIE NIGHT</p><h2 id="sectionTitle">Explore all <em>movies.</em></h2><p class="section-subtitle" id="sectionSubtitle">A growing universe of films, all in one place.</p></div>
         <div class="heading-tools"><span class="result-count" id="resultCount">DEMO COLLECTION</span><button class="surprise-button" id="surpriseButton" title="Pick a random movie">✦ Surprise me</button><button class="filter-button" id="filterToggle">☷ <span>Filters</span></button></div>
       </div>
 
