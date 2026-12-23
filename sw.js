@@ -1,4 +1,4 @@
-const CACHE_NAME="jmb-cinemas-shell-v1";
+const CACHE_NAME="jmb-cinemas-shell-v2";
 const SHELL_FILES=["./","./index.html","./style.css","./app.js","./assets/favicon.svg","./manifest.webmanifest"];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL_FILES)).then(()=>self.skipWaiting()));
