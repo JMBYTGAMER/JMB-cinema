@@ -4,22 +4,23 @@ A mobile-first movie discovery website built with plain HTML, CSS and JavaScript
 
 ## Features
 
-- Premium, responsive cinema-inspired interface.
-- Search films by title.
+- Premium, responsive cinema-inspired interface with a curated multi-row home dashboard.
+- Live search suggestions and full movie-title search.
 - Browse trending, popular, currently playing, upcoming and top-rated collections.
-- Dedicated Indian cinema discovery across Malayalam, Tamil, Hindi, Telugu and Kannada.
-- One-tap language shortcuts plus genre, year, minimum-rating, region and sort filters.
+- Indian cinema discovery across Malayalam, Tamil, Hindi, Telugu and Kannada.
+- Genre shortcuts plus genre, language, year, minimum-rating, region and sort filters.
+- Streaming-service and availability-type discovery filters (subscription, free, ads, rent and buy) when supported by TMDB for the selected region.
 - Movie details with overview, rating, runtime, director, cast and official trailer embeds.
 - Similar movie recommendations.
 - Region-specific streaming, rental and purchase availability when TMDB has a listing.
-- Local watchlist that remembers movie details on the same browser/device.
-- Random Surprise me movie picker.
+- Personal watchlist and recently viewed history saved in the browser.
+- Random Surprise Me movie picker.
 - Demo starter collection works without an API token.
 - Static site: no framework, package install, server or build step.
 
 ## Run locally
 
-Open index.html in a browser, or serve the folder with any static web server.
+Open `index.html` in a browser, or serve the folder with any static web server.
 
 ## Connect the movie database
 
@@ -30,27 +31,27 @@ Open index.html in a browser, or serve the folder with any static web server.
 
 The token is saved in local storage on that browser/device. It is not committed to this repository. Do not paste a password or publish your token. A public production service should use a protected backend rather than asking every visitor to enter a private token.
 
-TMDB's API uses Bearer authentication and supports search, discover and detail requests. The app keeps adult results excluded. API availability and rate limits are controlled by TMDB.
+TMDB supports text search, discovery filters, movie details and appended detail requests. JMB Cinemas keeps adult results excluded. API availability and rate limits are controlled by TMDB.
 
 ## Deploy with GitHub Pages
 
 1. Open the repository settings on GitHub.
 2. Select Pages.
 3. Under Build and deployment, choose Deploy from a branch.
-4. Select branch main and folder /(root), then save.
+4. Select branch `main` and folder `/(root)`, then save.
 5. After GitHub finishes publishing, open the Pages URL shown there.
 
 ## Movie data, artwork and attribution
 
 Movie data and artwork are supplied by The Movie Database (TMDB): https://www.themoviedb.org/. This product uses the TMDB API but is not endorsed or certified by TMDB. The official TMDB logo and attribution appear in the site's credits.
 
-Streaming availability data is powered by JustWatch through TMDB: https://www.justwatch.com/. Listings can vary by country and may not cover every service or title. Use the official watch options page to check current availability.
+Streaming availability data is powered by JustWatch through TMDB. Listings can vary by country and may not cover every service or title. Use the official watch options page to check current availability.
 
 JMB Cinemas is a movie discovery interface. It does not host, copy, upload or distribute copyrighted films. Trailer embeds are provided by YouTube; watch links open official availability information.
 
 ## Project structure
 
-- index.html — page structure and settings.
-- style.css — responsive visual design.
-- app.js — catalogue, filters, watchlist and TMDB integration.
-- assets/favicon.svg — site icon.
+- `index.html` — page structure and settings.
+- `style.css` — responsive visual design.
+- `app.js` — catalogue, curated shelves, filters, watchlist and TMDB integration.
+- `assets/favicon.svg` — site icon.
