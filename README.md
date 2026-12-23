@@ -16,11 +16,11 @@ A mobile-first movie discovery website built with plain HTML, CSS and JavaScript
 - Personal watchlist and recently viewed history saved in the browser.
 - Random Surprise Me movie picker.
 - Demo starter collection works without an API token.
-- Static site: no framework, package install, server or build step.
+- Installable Progressive Web App with an offline-cached website shell.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder with any static web server.
+Open `index.html` in a browser, or serve the folder with any static web server. For install prompts and offline caching, serve over HTTPS (GitHub Pages does this automatically).
 
 ## Connect the movie database
 
@@ -54,4 +54,6 @@ JMB Cinemas is a movie discovery interface. It does not host, copy, upload or di
 - `index.html` — page structure and settings.
 - `style.css` — responsive visual design.
 - `app.js` — catalogue, curated shelves, filters, watchlist and TMDB integration.
-- `assets/favicon.svg` — site icon.
+- `assets/favicon.svg` — site and app icon.
+- `manifest.webmanifest` — installable app metadata.
+- `sw.js` — offline cache for the static app shell.
