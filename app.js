@@ -76,7 +76,7 @@ function updateNav(){
  document.querySelectorAll(".language-chip").forEach(b=>b.classList.toggle("selected",b.dataset.language===state.language));
 }
 function localFilters(list){
- if(state.search)list=list.filter(m=>(m.title||m.name||"").toLowerCase().includes(state.search.toLowerCase()));
+ if(state.search&&(!state.token||state.view==="watchlist"))list=list.filter(m=>(m.title||m.name||"").toLowerCase().includes(state.search.toLowerCase()));
  if(state.genre)list=list.filter(m=>(m.genre_ids||[]).map(Number).includes(Number(state.genre)));
  if(state.language)list=list.filter(m=>m.original_language===state.language);
  if(state.year)list=list.filter(m=>yr(m)===state.year);
@@ -156,6 +156,7 @@ async function loadMovies(append){
  }finally{if(request===state.request){state.loading=false;render()}}
 }
 async function loadWatchlist(){
+ const request=++state.request;
  const items=getSaved();state.movies=items;
  if(!state.token){state.source="saved";render();return}
  const missing=items.filter(m=>!m.title||m.title==="Saved movie");
@@ -163,8 +164,10 @@ async function loadWatchlist(){
   state.loading=true;render();
   const resolved=await Promise.all(missing.map(async m=>{try{return await api("/movie/"+encodeURIComponent(m.id)+"?language=en-US")}catch(e){return m}}));
   const map=new Map(items.map(m=>[String(m.id),m]));resolved.forEach(m=>map.set(String(m.id),m));
+  if(request!==state.request)return;
   const merged=items.map(m=>map.get(String(m.id))||m);saveSaved(merged);state.movies=merged;
  }
+ if(request!==state.request)return;
  state.loading=false;state.source="saved";render();
 }
 function setHero(m){
