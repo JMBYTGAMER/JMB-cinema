@@ -18,7 +18,7 @@ const DEMO=[
 const GENRES=[{id:28,name:"Action"},{id:12,name:"Adventure"},{id:16,name:"Animation"},{id:35,name:"Comedy"},{id:80,name:"Crime"},{id:18,name:"Drama"},{id:14,name:"Fantasy"},{id:27,name:"Horror"},{id:9648,name:"Mystery"},{id:10749,name:"Romance"},{id:878,name:"Science Fiction"},{id:53,name:"Thriller"}];
 const LANGS={en:"English",ml:"Malayalam",ta:"Tamil",hi:"Hindi",te:"Telugu",kn:"Kannada",ja:"Japanese",ko:"Korean",es:"Spanish",fr:"French",zh:"Chinese"};
 const COUNTRIES={IN:"India",US:"United States",GB:"United Kingdom",CA:"Canada",AU:"Australia"};
-const state={view:"home",movies:DEMO.slice(),page:1,totalPages:1,token:localStorage.getItem("jmb_tmdb_token")||"",genres:GENRES,search:"",genre:"",language:"",year:"",rating:"",region:"IN",sort:"popularity.desc",provider:"",availability:"",providers:[],loading:false,request:0,source:"demo",detail:null,heroMovie:null,shelves:{trending:[],topRated:[],indian:[],nowPlaying:[]},shelvesLoading:false,shelvesRequest:0,searchingSuggestions:false};
+const state={view:"home",movies:DEMO.slice(),page:1,totalPages:1,token:localStorage.getItem("jmb_tmdb_token")||"",genres:GENRES,search:"",genre:"",language:"",year:"",rating:"",region:"IN",sort:"popularity.desc",provider:"",availability:"",providers:[],providerRequest:0,loading:false,request:0,source:"demo",detail:null,heroMovie:null,shelves:{trending:[],topRated:[],indian:[],nowPlaying:[]},shelvesLoading:false,shelvesRequest:0,searchingSuggestions:false};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const yr=m=>m.release_date?String(m.release_date).slice(0,4):"TBA";
@@ -150,14 +150,16 @@ function renderGenreChips(){
 
 async function loadProviders(){
  if(!state.token){$("providerFilter").innerHTML='<option value="">Connect database for services</option>';return}
- const select=$("providerFilter");
+ const select=$("providerFilter"),request=++state.providerRequest;
  select.innerHTML='<option value="">Loading services…</option>';
  try{
   const data=await api("/watch/providers/movie?watch_region="+encodeURIComponent(state.region)+"&language=en-US");
+  if(request!==state.providerRequest)return;
   state.providers=(data.results||[]).slice().sort((a,b)=>Number(a.display_priority||999)-Number(b.display_priority||999));
   select.innerHTML='<option value="">Any service</option>'+state.providers.map(p=>'<option value="'+esc(p.provider_id)+'">'+esc(p.provider_name)+'</option>').join("");
   select.value=state.provider||"";
  }catch(e){
+  if(request!==state.providerRequest)return;
   select.innerHTML='<option value="">Services unavailable</option>';
   toast("Streaming services could not load for this region.");
  }
@@ -359,7 +361,7 @@ async function showDetails(id){
 function changeView(view){
  state.view=view;state.request++;state.loading=false;state.page=1;state.search="";state.genre="";state.language="";state.year="";state.rating="";state.provider="";state.availability="";$("providerFilter").value="";$("availabilityFilter").value="";
  $("searchInput").value="";$("genreFilter").value="";$("languageFilter").value="";$("yearFilter").value="";$("ratingFilter").value="";
- if(view==="india"){state.region="IN";$("regionFilter").value="IN"}
+ if(view==="india"){state.region="IN";$("regionFilter").value="IN";loadProviders()}
  document.querySelector(".main-nav")?.classList.remove("open");
  if(view==="watchlist")loadWatchlist();else loadMovies(false);
  if(view==="home")loadHomeShelves();
