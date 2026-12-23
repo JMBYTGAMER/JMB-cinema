@@ -4,46 +4,53 @@ A mobile-first movie discovery website built with plain HTML, CSS and JavaScript
 
 ## Features
 
-- Premium dark cinema-inspired interface.
-- Responsive desktop and mobile layouts.
-- Search, genre, language and sort filters.
-- Trending, popular, upcoming and now-playing collections.
-- Movie detail panels, ratings, overview and release information.
-- Personal watchlist saved in the browser.
-- TMDB integration for live movie catalogue, posters, genres and YouTube trailers.
-- Official availability links through TMDB's watch page.
-- Demo mode works without an API token.
+- Premium, responsive cinema-inspired interface.
+- Search films by title.
+- Browse trending, popular, currently playing, upcoming and top-rated collections.
+- Dedicated Indian cinema discovery across Malayalam, Tamil, Hindi, Telugu and Kannada.
+- One-tap language shortcuts plus genre, year, minimum-rating, region and sort filters.
+- Movie details with overview, rating, runtime, director, cast and official trailer embeds.
+- Similar movie recommendations.
+- Region-specific streaming, rental and purchase availability when TMDB has a listing.
+- Local watchlist that remembers movie details on the same browser/device.
+- Random Surprise me movie picker.
+- Demo starter collection works without an API token.
+- Static site: no framework, package install, server or build step.
 
 ## Run locally
 
-Open \`index.html\` in a browser, or serve the folder with any static web server.
+Open index.html in a browser, or serve the folder with any static web server.
 
-## Connect TMDB
+## Connect the movie database
 
 1. Create a TMDB account and request an API key at https://www.themoviedb.org/settings/api.
-2. Copy the **API Read Access Token** (the long bearer token).
+2. Copy the API Read Access Token (the long bearer token).
 3. Open JMB Cinemas and select the settings icon.
 4. Paste the token and connect.
 
-The token is saved in the browser's local storage on that device. It is not written into this repository. Do not paste private account passwords or share your token publicly. For a public production service, use a backend proxy and appropriate API-key protection.
+The token is saved in local storage on that browser/device. It is not committed to this repository. Do not paste a password or publish your token. A public production service should use a protected backend rather than asking every visitor to enter a private token.
+
+TMDB's API uses Bearer authentication and supports search, discover and detail requests. The app keeps adult results excluded. API availability and rate limits are controlled by TMDB.
 
 ## Deploy with GitHub Pages
 
 1. Open the repository settings on GitHub.
-2. Select **Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select branch \`main\` and folder \`/ (root)\`, then save.
+2. Select Pages.
+3. Under Build and deployment, choose Deploy from a branch.
+4. Select branch main and folder /(root), then save.
 5. After GitHub finishes publishing, open the Pages URL shown there.
 
-## Movie data and attribution
+## Movie data, artwork and attribution
 
-Movie metadata, artwork and trailers are loaded from [The Movie Database (TMDB)](https://www.themoviedb.org/) when a user provides their own API Read Access Token. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Movie data and artwork are supplied by The Movie Database (TMDB): https://www.themoviedb.org/. This product uses the TMDB API but is not endorsed or certified by TMDB. The official TMDB logo and attribution appear in the site's credits.
 
-JMB Cinemas is a movie discovery interface. It does not host, copy or distribute copyrighted films. Watch links open TMDB's availability page so viewers can check legitimate services in their region.
+Streaming availability data is powered by JustWatch through TMDB: https://www.justwatch.com/. Listings can vary by country and may not cover every service or title. Use the official watch options page to check current availability.
+
+JMB Cinemas is a movie discovery interface. It does not host, copy, upload or distribute copyrighted films. Trailer embeds are provided by YouTube; watch links open official availability information.
 
 ## Project structure
 
-- \`index.html\` — page structure.
-- \`style.css\` — responsive visual design.
-- \`app.js\` — movie catalogue, search, watchlist and API integration.
-- \`assets/favicon.svg\` — site icon.
+- index.html — page structure and settings.
+- style.css — responsive visual design.
+- app.js — catalogue, filters, watchlist and TMDB integration.
+- assets/favicon.svg — site icon.
