@@ -39,13 +39,24 @@ function saveSaved(list){
  localStorage.setItem("jmb_watchlist",JSON.stringify(list.slice(0,200).map(m=>m.id)));
 }
 function savedIds(){return new Set(getSaved().map(m=>String(m.id)))}
+function getRecent(){
+ try{return JSON.parse(localStorage.getItem("jmb_recent_movies")||"[]").filter(Boolean).slice(0,12)}catch(e){return []}
+}
+function addRecent(movie){
+ const list=getRecent().filter(m=>String(m.id)!==String(movie.id));
+ list.unshift({id:movie.id,title:movie.title||movie.name||"Movie",original_title:movie.original_title||movie.title||"",overview:movie.overview||"",poster_path:movie.poster_path||null,backdrop_path:movie.backdrop_path||null,release_date:movie.release_date||"",vote_average:movie.vote_average||0,genre_ids:movie.genre_ids||[],original_language:movie.original_language||"en"});
+ localStorage.setItem("jmb_recent_movies",JSON.stringify(list.slice(0,12)));
+ cache.set(String(movie.id),movie);
+ if(state.view==="home"&&!state.search)renderShelfRow("shelfRecent",getRecent(),"Movies you open will appear here.");
+}
+
 function toast(message){
  const n=$("toast");n.textContent=message;n.classList.add("show");clearTimeout(toast.timer);
  toast.timer=setTimeout(()=>n.classList.remove("show"),2600);
 }
 function updateCount(){$("watchCount").textContent=getSaved().length}
 function genreNames(m){return (m.genre_ids||[]).map(id=>state.genres.find(g=>Number(g.id)===Number(id))?.name||"").filter(Boolean).slice(0,3).join(" · ")||"FEATURED FILM"}
-function findMovie(id){return state.movies.find(m=>String(m.id)===String(id))||getSaved().find(m=>String(m.id)===String(id))||cache.get(String(id))||null}
+function findMovie(id){return state.movies.find(m=>String(m.id)===String(id))||getSaved().find(m=>String(m.id)===String(id))||getRecent().find(m=>String(m.id)===String(id))||cache.get(String(id))||null}
 function renderCard(m){
  const isSaved=savedIds().has(String(m.id)),title=esc(m.title||m.name||"Untitled");
  const rating=Number(m.vote_average||0).toFixed(1),language=(LANGS[m.original_language]||m.original_language||"Film").toUpperCase();
@@ -85,7 +96,7 @@ function localFilters(list){
 }
 function render(){
  setHeading();
- renderShelves();
+ renderShelves();renderGenreChips();
  const list=localFilters(state.view==="watchlist"?getSaved():state.movies.slice());
  $("movieGrid").innerHTML=list.map(renderCard).join("");
  $("movieGrid").setAttribute("aria-busy",state.loading?"true":"false");
@@ -121,13 +132,21 @@ function renderShelfRow(id,items,emptyText){
 function renderShelves(){
  const visible=state.view==="home"&&!state.search;
  $("homeShelves").classList.toggle("hidden",!visible);
+ $("genreExplore").classList.toggle("hidden",!visible);
  if(!visible)return;
  const demoTop=[...DEMO].sort((a,b)=>Number(b.vote_average||0)-Number(a.vote_average||0)).slice(0,8);
  renderShelfRow("shelfTrending",state.shelves.trending.length?state.shelves.trending:DEMO.slice(0,8),"Connect the movie database to explore current trends.");
  renderShelfRow("shelfTopRated",state.shelves.topRated.length?state.shelves.topRated:demoTop,"Connect the movie database to see more top-rated films.");
  renderShelfRow("shelfIndian",state.shelves.indian,"Connect TMDB to explore Malayalam, Tamil, Hindi, Telugu and Kannada films.");
  renderShelfRow("shelfNowPlaying",state.shelves.nowPlaying.length?state.shelves.nowPlaying:DEMO.slice(3,10),"Connect the movie database to see current cinema releases.");
+ renderShelfRow("shelfRecent",getRecent(),"Movies you open will appear here.");
 }
+function renderGenreChips(){
+ const node=$("genreChips");if(!node)return;
+ const current=state.genres.slice().sort((a,b)=>a.name.localeCompare(b.name)).slice(0,12);
+ node.innerHTML=current.map(g=>'<button class="genre-chip '+(String(state.genre)===String(g.id)?"selected":"")+'" data-genre-pick="'+esc(g.id)+'" aria-pressed="'+(String(state.genre)===String(g.id))+'">'+esc(g.name)+' <span>↗</span></button>').join("");
+}
+
 
 async function loadProviders(){
  if(!state.token){$("providerFilter").innerHTML='<option value="">Connect database for services</option>';return}
@@ -325,6 +344,7 @@ function renderDetails(movie,d,providerData){
 }
 async function showDetails(id){
  const movie=findMovie(id);if(!movie)return;
+ addRecent(movie);
  $("detailContent").innerHTML='<div class="detail-loading"><div class="loading-spinner"></div><p>Loading movie details…</p></div>';
  $("detailModal").classList.remove("hidden");document.body.style.overflow="hidden";
  if(!state.token){renderDetails(movie,movie,null);return}
@@ -344,6 +364,11 @@ function changeView(view){
  if(view==="watchlist")loadWatchlist();else loadMovies(false);
  if(view==="home")loadHomeShelves();
  updateNav();
+}
+function pickGenre(id){
+ state.view="home";state.page=1;state.search="";state.genre=String(id);state.language="";state.year="";state.rating="";
+ $("searchInput").value="";$("genreFilter").value=String(id);$("languageFilter").value="";$("yearFilter").value="";$("ratingFilter").value="";
+ loadMovies(false);updateNav();$("catalog").scrollIntoView({behavior:"smooth"});
 }
 function setLanguage(lang){
  state.view="home";state.page=1;state.search="";state.language=lang;state.genre="";state.year="";state.rating="";
@@ -387,6 +412,7 @@ $("loadMore").addEventListener("click",()=>{if(!state.loading){state.page++;load
 $("heroExplore").addEventListener("click",()=>$("catalog").scrollIntoView({behavior:"smooth"}));
 $("heroInfo").addEventListener("click",()=>toast("Discover movies, save favourites and find official watch options."));
 $("surpriseButton").addEventListener("click",surprise);
+$("clearRecent").addEventListener("click",()=>{localStorage.removeItem("jmb_recent_movies");renderShelfRow("shelfRecent",[],"Movies you open will appear here.");toast("Recently viewed history cleared")});
 $("openSettings").addEventListener("click",openSettings);$("bannerConnect").addEventListener("click",openSettings);$("saveToken").addEventListener("click",saveToken);
 $("removeToken").addEventListener("click",()=>{
  state.token="";state.request++;state.loading=false;localStorage.removeItem("jmb_tmdb_token");state.view="home";state.search="";$("searchInput").value="";
@@ -395,6 +421,7 @@ $("removeToken").addEventListener("click",()=>{
 $("mobileMenu").addEventListener("click",()=>document.querySelector(".main-nav")?.classList.toggle("open"));
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>changeView(b.dataset.view)));
 document.querySelectorAll("[data-language]").forEach(b=>b.addEventListener("click",()=>setLanguage(b.dataset.language)));
+document.body.addEventListener("click",e=>{const genre=e.target.closest("[data-genre-pick]");if(genre)pickGenre(genre.dataset.genrePick)});
 document.body.addEventListener("click",e=>{
  const save=e.target.closest("[data-save]");
  if(save){e.stopPropagation();toggleSave(findMovie(save.dataset.save));return}
