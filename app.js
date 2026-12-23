@@ -344,8 +344,8 @@ function miniMovies(items){
   return '<button class="mini-movie" data-open="'+esc(m.id)+'"><span class="mini-poster">'+(m.poster_path?'<img loading="lazy" src="'+esc(poster(m.poster_path))+'" alt="">':'<span>JMB</span>')+'</span><b>'+esc(m.title||"Movie")+'</b><small>'+esc(yr(m))+'</small></button>';
  }).join("")+'</div></div>';
 }
-function renderDetails(movie,d,providerData){
- const backdropPath=backdrop(d.backdrop_path||d.poster_path),region=providerData?.results?.[state.region]||null;
+function renderDetails(movie,d){
+ const backdropPath=backdrop(d.backdrop_path||d.poster_path);
  const cast=(d.credits?.cast||[]).slice(0,8),directors=(d.credits?.crew||[]).filter(p=>p.job==="Director").slice(0,2);
  const mediaSource=MEDIA_LIBRARY[String(d.id)]||null;
  const recommended=(d.recommendations?.results||[]).filter(m=>!m.adult),similar=(d.similar?.results||[]).filter(m=>!m.adult),related=recommended.length?recommended:similar;
@@ -367,14 +367,11 @@ async function showDetails(id){
  addRecent(movie);
  $("detailContent").innerHTML='<div class="detail-loading"><div class="loading-spinner"></div><p>Loading movie details…</p></div>';
  $("detailModal").classList.remove("hidden");document.body.style.overflow="hidden";
- if(!state.token){renderDetails(movie,movie,null);return}
+ if(!state.token){renderDetails(movie,movie);return}
  try{
-  const pair=await Promise.all([
-   api("/movie/"+encodeURIComponent(id)+"?language=en-US&append_to_response=credits,recommendations,similar"),
-   api("/movie/"+encodeURIComponent(id)+"/watch/providers")
-  ]);
-  cache.set(String(id),pair[0]);renderDetails(movie,pair[0],pair[1]);
- }catch(e){renderDetails(movie,movie,null);toast("Extra details could not load. Check your connection.")}
+  const details=await api("/movie/"+encodeURIComponent(id)+"?language=en-US&append_to_response=credits,recommendations,similar");
+  cache.set(String(id),details);renderDetails(movie,details);
+ }catch(e){renderDetails(movie,movie);toast("Extra details could not load. Check your connection.")}
 }
 function changeView(view){
  state.view=view;state.request++;state.loading=false;state.page=1;state.search="";state.genre="";state.language="";state.year="";state.rating="";state.provider="";state.availability="";$("providerFilter").value="";$("availabilityFilter").value="";
