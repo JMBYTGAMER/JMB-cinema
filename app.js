@@ -288,7 +288,18 @@ function setHero(m){
  state.heroMovie=m;
 }
 function openSettings(){$("tokenInput").value=state.token;$("settingsStatus").textContent="";$("settingsModal").classList.remove("hidden");document.body.style.overflow="hidden"}
-function closeModal(id){$(id).classList.add("hidden");if($("detailModal").classList.contains("hidden")&&$("settingsModal").classList.contains("hidden"))document.body.style.overflow=""}
+
+function openCinemaPlayer(youtubeKey,title){
+ const modal=$("playerModal"),screen=$("playerScreen");
+ $("playerSubtitle").textContent=(title||"MOVIE TRAILER").toUpperCase();
+ screen.innerHTML='<iframe class="cinema-iframe" title="'+esc(title||"Official trailer")+'" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(youtubeKey)+'?autoplay=1&rel=0&modestbranding=1" allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+ modal.classList.remove("hidden");document.body.style.overflow="hidden";
+}
+function closeCinemaPlayer(){
+ $("playerModal").classList.add("hidden");$("playerScreen").innerHTML='<div class="player-empty">Choose a movie trailer to start playback.</div>';
+ if($("detailModal").classList.contains("hidden")&&$("settingsModal").classList.contains("hidden"))document.body.style.overflow="";
+}
+function closeModal(id){$(id).classList.add("hidden");if(id==="detailModal"&&!$("playerModal").classList.contains("hidden"))closeCinemaPlayer();if($("detailModal").classList.contains("hidden")&&$("settingsModal").classList.contains("hidden")&&$("playerModal").classList.contains("hidden"))document.body.style.overflow=""}
 async function saveToken(){
  const token=$("tokenInput").value.trim();if(!token){$("settingsStatus").textContent="Paste your TMDB Read Access Token first.";return}
  $("settingsStatus").textContent="Checking your token…";const old=state.token;state.token=token;
@@ -329,7 +340,7 @@ function renderDetails(movie,d,providerData){
  '<div class="detail-hero" style="background-image:url('+JSON.stringify(backdropPath||"")+')"><div class="detail-hero-content"><div class="modal-eyebrow">JMB CINEMAS PRESENTS</div><h2>'+title+'</h2><div class="detail-detail-meta"><span class="detail-rating">★ '+Number(d.vote_average||0).toFixed(1)+'/10</span><span>'+esc(yr(d))+'</span><span>'+esc((LANGS[d.original_language]||d.original_language||"").toUpperCase())+'</span><span>'+esc(d.runtime?d.runtime+" min":"")+'</span></div></div></div>'+
  '<div class="detail-body"><p class="detail-overview">'+esc(d.overview||"No description is available for this movie yet.")+'</p>'+
  '<div class="detail-actions"><button class="primary-button" id="trailerButton">▶ Watch trailer</button><a class="secondary-button" href="https://www.themoviedb.org/movie/'+encodeURIComponent(d.id)+'/watch?locale='+encodeURIComponent(state.region)+'" target="_blank" rel="noopener">Official watch options ↗</a><button class="secondary-button" id="detailSave">'+(savedIds().has(String(d.id))?"♥ Saved to my list":"♡ Add to my list")+'</button></div>'+
- '<div id="trailerArea">'+(trailer?'<div class="trailer-frame"><iframe title="Official movie trailer" width="100%" height="260" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(trailer.key)+'" allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>':'')+'</div>'+
+ '<div id="trailerArea" class="trailer-callout">'+(trailer?'<span>✦ OFFICIAL TRAILER AVAILABLE</span><p>Watch the trailer in the JMB Cinemas player without leaving this page.</p>':'<span>TRAILER NOT AVAILABLE</span><p>This title has no official trailer embed listed right now.</p>')+'</div>'+
  '<div class="detail-facts">'+(directors.length?'<span>DIRECTOR<b>'+esc(directors.map(p=>p.name).join(", "))+'</b></span>':'')+'<span>GENRE<b>'+esc((d.genres||[]).map(g=>g.name).join(" · ")||genreNames(d))+'</b></span><span>RELEASE DATE<b>'+esc(d.release_date||"Not announced")+'</b></span></div>'+
  (cast.length?'<div class="detail-cast"><div class="detail-section-title"><span>THE PEOPLE BEHIND THE STORY</span><b>Top cast</b></div><div class="cast-row">'+cast.map(p=>'<div class="cast-person">'+(p.profile_path?'<img loading="lazy" src="'+esc(IMG+"w185"+p.profile_path)+'" alt="">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(p.name)+'</b><small>'+esc(p.character||"Cast")+'</small></div>').join("")+'</div></div>':'')+
  '<section class="providers-section"><div class="detail-section-title"><span>WHERE TO WATCH</span><b>Availability in '+esc(COUNTRIES[state.region]||state.region)+'</b></div>'+
@@ -338,9 +349,8 @@ function renderDetails(movie,d,providerData){
  miniMovies(related)+'<div class="detail-facts detail-bottom-facts"><span>DATA SOURCE<b>THE MOVIE DATABASE</b></span><span>CONTENT<b>DISCOVERY ONLY · NOT HOSTED HERE</b></span></div></div>';
  $("detailModal").classList.remove("hidden");document.body.style.overflow="hidden";
  $("trailerButton").addEventListener("click",()=>{
-  const area=$("trailerArea");
-  if(trailer){area.scrollIntoView({behavior:"smooth",block:"center"});return}
-  area.innerHTML='<p class="settings-help">No trailer is listed for this title yet.</p><a class="secondary-button" href="https://www.youtube.com/results?search_query='+encodeURIComponent((d.title||"")+" official trailer")+'" target="_blank" rel="noopener">Search YouTube ↗</a>';
+  if(trailer){openCinemaPlayer(trailer.key,d.title||"Movie trailer");return}
+  $("trailerArea").innerHTML='<span>NO EMBED AVAILABLE</span><p class="settings-help">No official trailer is available to play inside JMB Cinemas for this title.</p>';
  });
  $("detailSave").addEventListener("click",()=>{toggleSave(d);$("detailSave").textContent=savedIds().has(String(d.id))?"♥ Saved to my list":"♡ Add to my list"});
 }
@@ -440,8 +450,10 @@ document.body.addEventListener("keydown",e=>{
  if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-open]")){e.preventDefault();showDetails(e.target.dataset.open)}
 });
 document.querySelectorAll(".modal-backdrop").forEach(bg=>bg.addEventListener("click",e=>{if(e.target===bg)closeModal(bg.id)}));
+$("closePlayer").addEventListener("click",closeCinemaPlayer);
+$("playerModal").addEventListener("click",e=>{if(e.target===$("playerModal"))closeCinemaPlayer()});
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){closeModal("detailModal");closeModal("settingsModal")}
+ if(e.key==="Escape"){closeCinemaPlayer();closeModal("detailModal");closeModal("settingsModal")}
  if(e.key==="/"&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$("searchInput").focus()}
 });
 
