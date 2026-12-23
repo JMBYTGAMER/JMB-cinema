@@ -95,7 +95,7 @@ function render(){
  $("emptyState").classList.toggle("hidden",list.length>0||state.loading);
  $("emptyTitle").textContent=state.view==="watchlist"?"Your watchlist is waiting":state.search?"No matching movies":"No movies found";
  $("emptyDescription").textContent=state.view==="watchlist"?"Save movies with the heart button and they will stay here on this device.":"Try another title or clear your filters.";
- $("resultCount").textContent=state.loading?"LOADING…":state.source==="tmdb"?list.length+" MOVIES SHOWN":"STARTER COLLECTION";
+ $("resultCount").textContent=state.loading?"LOADING…":state.view==="watchlist"?list.length+" SAVED MOVIES":state.source==="tmdb"?list.length+" MOVIES SHOWN":"STARTER COLLECTION";
  $("loadMore").classList.toggle("hidden",!(state.token&&state.page<state.totalPages&&state.view!=="watchlist"));
  $("databaseBanner").classList.toggle("hidden",!!state.token);
  $("catalog").classList.toggle("is-loading",state.loading);
@@ -130,7 +130,7 @@ function queryForView(){
  if(state.view==="trending")return "/trending/movie/week?language=en-US&page="+state.page;
  if(state.view==="upcoming")return "/movie/upcoming?region="+state.region+"&language=en-US&page="+state.page;
  if(state.view==="now_playing")return "/movie/now_playing?region="+state.region+"&language=en-US&page="+state.page;
- if(state.view==="popular"&&!state.genre&&!state.language&&!state.year&&!state.rating)return "/movie/popular?region="+state.region+"&language=en-US&page="+state.page;
+ if(state.view==="popular"&&!state.genre&&!state.language&&!state.year&&!state.rating&&state.sort==="popularity.desc")return "/movie/popular?region="+state.region+"&language=en-US&page="+state.page;
  return discoverQuery();
 }
 async function loadGenres(){
@@ -211,7 +211,7 @@ function renderDetails(movie,d,providerData){
  const backdropPath=backdrop(d.backdrop_path||d.poster_path),region=providerData?.results?.[state.region]||null;
  const cast=(d.credits?.cast||[]).slice(0,8),directors=(d.credits?.crew||[]).filter(p=>p.job==="Director").slice(0,2);
  const videos=d.videos?.results||[],trailer=videos.find(v=>v.site==="YouTube"&&v.type==="Trailer")||videos.find(v=>v.site==="YouTube");
- const recommended=d.recommendations?.results||[],related=recommended.length?recommended:(d.similar?.results||[]);
+ const recommended=(d.recommendations?.results||[]).filter(m=>!m.adult),similar=(d.similar?.results||[]).filter(m=>!m.adult),related=recommended.length?recommended:similar;
  const title=esc(d.title||d.original_title||"Movie details");
  $("detailContent").innerHTML=
  '<div class="detail-hero" style="background-image:url('+JSON.stringify(backdropPath||"")+')"><div class="detail-hero-content"><div class="modal-eyebrow">JMB CINEMAS PRESENTS</div><h2>'+title+'</h2><div class="detail-detail-meta"><span class="detail-rating">★ '+Number(d.vote_average||0).toFixed(1)+'/10</span><span>'+esc(yr(d))+'</span><span>'+esc((LANGS[d.original_language]||d.original_language||"").toUpperCase())+'</span><span>'+esc(d.runtime?d.runtime+" min":"")+'</span></div></div></div>'+
@@ -246,7 +246,7 @@ async function showDetails(id){
  }catch(e){renderDetails(movie,movie,null);toast("Extra details could not load. Check your connection.")}
 }
 function changeView(view){
- state.view=view;state.page=1;state.search="";state.genre="";state.language="";state.year="";state.rating="";
+ state.view=view;state.request++;state.loading=false;state.page=1;state.search="";state.genre="";state.language="";state.year="";state.rating="";
  $("searchInput").value="";$("genreFilter").value="";$("languageFilter").value="";$("yearFilter").value="";$("ratingFilter").value="";
  if(view==="india"){state.region="IN";$("regionFilter").value="IN"}
  document.querySelector(".main-nav")?.classList.remove("open");
@@ -291,7 +291,7 @@ $("heroInfo").addEventListener("click",()=>toast("Discover movies, save favourit
 $("surpriseButton").addEventListener("click",surprise);
 $("openSettings").addEventListener("click",openSettings);$("bannerConnect").addEventListener("click",openSettings);$("saveToken").addEventListener("click",saveToken);
 $("removeToken").addEventListener("click",()=>{
- state.token="";localStorage.removeItem("jmb_tmdb_token");state.view="home";state.search="";$("searchInput").value="";
+ state.token="";state.request++;state.loading=false;localStorage.removeItem("jmb_tmdb_token");state.view="home";state.search="";$("searchInput").value="";
  state.movies=DEMO.slice();state.source="demo";closeModal("settingsModal");setHero(DEMO[1]);render();toast("Starter collection enabled");
 });
 $("mobileMenu").addEventListener("click",()=>document.querySelector(".main-nav")?.classList.toggle("open"));
