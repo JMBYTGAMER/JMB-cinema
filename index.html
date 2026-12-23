@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="Discover your next movie with JMB Cinemas — a premium movie discovery experience.">
+  <title>JMB CINEMAS — Every story starts here</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="preconnect" href="https://api.themoviedb.org">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="JMB Cinemas home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span class="brand-copy"><strong>JMB<span>CINEMAS</span></strong><small>YOUR NEXT MOVIE STARTS HERE</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-view="home">Discover</button>
+      <button class="nav-link" data-view="trending">Trending</button>
+      <button class="nav-link" data-view="upcoming">Coming soon</button>
+      <button class="nav-link" data-view="watchlist">My list <span class="nav-count" id="watchCount">0</span></button>
+    </nav>
+    <div class="top-actions">
+      <label class="search-wrap" for="searchInput"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search movies..." autocomplete="off"><kbd>/</kbd></label>
+      <button class="icon-button settings-button" id="openSettings" aria-label="Movie database settings" title="Connect movie database">⚙</button>
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-shell" id="heroShell">
+      <div class="hero-art" id="heroArt"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="live-dot"></span> THE MOVIE UNIVERSE</div>
+        <p class="hero-kicker" id="heroKicker">A world of stories awaits</p>
+        <h1 id="heroTitle">Find your next<br><em>favourite film.</em></h1>
+        <p class="hero-description" id="heroDescription">Explore unforgettable stories, discover hidden gems and keep every movie you love in one place.</p>
+        <div class="hero-buttons">
+          <button class="primary-button" id="heroExplore">Explore movies <span>↗</span></button>
+          <button class="secondary-button" id="heroInfo">How it works</button>
+        </div>
+        <div class="hero-note"><span class="note-line"></span> DISCOVER · SAVE · WATCH LEGALLY</div>
+      </div>
+      <div class="hero-side-label">JMB ORIGINAL EXPERIENCE <b>01 / 01</b></div>
+    </section>
+
+    <section class="quick-row" aria-label="Browse movie collections">
+      <button class="quick-chip selected" data-view="home"><span>✦</span> For you</button>
+      <button class="quick-chip" data-view="trending"><span>↗</span> Trending</button>
+      <button class="quick-chip" data-view="popular"><span>▣</span> Popular</button>
+      <button class="quick-chip" data-view="now_playing"><span>◉</span> In cinemas</button>
+      <button class="quick-chip" data-view="upcoming"><span>⌛</span> Upcoming</button>
+      <button class="quick-chip" data-view="watchlist"><span>♡</span> Watchlist</button>
+    </section>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-heading">
+        <div><p class="section-overline" id="sectionOverline">HANDPICKED FOR YOUR NEXT MOVIE NIGHT</p><h2 id="sectionTitle">Explore the <em>collection.</em></h2><p class="section-subtitle" id="sectionSubtitle">A growing universe of films, all in one place.</p></div>
+        <div class="heading-tools"><span class="result-count" id="resultCount">DEMO COLLECTION</span><button class="filter-button" id="filterToggle">☷ <span>Filters</span></button></div>
+      </div>
+
+      <div class="filter-panel" id="filterPanel">
+        <label>GENRE<select id="genreFilter"><option value="">All genres</option></select></label>
+        <label>LANGUAGE<select id="languageFilter"><option value="">All languages</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="hi">Hindi</option><option value="te">Telugu</option><option value="en">English</option><option value="kn">Kannada</option></select></label>
+        <label>SORT BY<select id="sortFilter"><option value="popularity.desc">Most popular</option><option value="vote_average.desc">Top rated</option><option value="release_date.desc">Newest first</option><option value="release_date.asc">Oldest first</option></select></label>
+        <button class="clear-filters" id="clearFilters">Clear all</button>
+      </div>
+
+      <div class="active-filters" id="activeFilters"></div>
+      <div class="movie-grid" id="movieGrid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="emptyState"><div class="empty-icon">⌕</div><h3>No movies found</h3><p>Try another title or clear your filters.</p><button class="secondary-button" id="resetSearch">Reset search</button></div>
+      <div class="load-more-wrap"><button class="load-more hidden" id="loadMore">Load more movies <span>↓</span></button></div>
+    </section>
+
+    <section class="database-banner" id="databaseBanner">
+      <div class="database-symbol">✳</div><div><p class="section-overline">UNLOCK THE FULL MOVIE UNIVERSE</p><h3>More movies. More discoveries.</h3><p>Connect your free TMDB API access token to browse live movie data, posters, ratings, trailers and thousands of titles.</p></div>
+      <button class="outline-button" id="bannerConnect">Connect database <span>↗</span></button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-copy"><strong>JMB<span>CINEMAS</span></strong><small>YOUR NEXT MOVIE STARTS HERE</small></span></a>
+    <p>Made for movie lovers. Discover films and find official places to watch.</p>
+    <div class="footer-bottom"><span>© <span id="year"></span> JMB CINEMAS</span><span>Movie data and images are provided by <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">ABOUT TMDB ↗</a></div>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-label="Movie details"><div class="detail-dialog"><button class="modal-close" data-close="detailModal" aria-label="Close">×</button><div id="detailContent"></div></div></div>
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-dialog"><button class="modal-close" data-close="settingsModal" aria-label="Close">×</button><div class="modal-eyebrow">PERSONALISE YOUR EXPERIENCE</div><h2 id="settingsTitle">Connect the <em>movie universe.</em></h2><p class="settings-copy">Add a TMDB Read Access Token to load live movies, genres, ratings, posters and trailers. Your token stays in this browser and is never sent to JMB.</p><label class="token-label" for="tokenInput">TMDB READ ACCESS TOKEN</label><input id="tokenInput" class="token-input" type="password" placeholder="Paste your TMDB API Read Access Token" autocomplete="off"><div class="settings-help">Get a free API key at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api ↗</a>. Use the long Read Access Token, not your account password.</div><div class="settings-actions"><button class="primary-button" id="saveToken">Connect database <span>↗</span></button><button class="text-button" id="removeToken">Use demo mode</button></div><p class="settings-status" id="settingsStatus" role="status"></p></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
