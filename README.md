@@ -4,6 +4,8 @@ A mobile-first movie discovery website built with plain HTML, CSS and JavaScript
 
 ## Features
 
+- Official movie trailers open in a dedicated, full-screen JMB Cinemas player overlay without navigating away from the site. Embedded playback is available only where the video provider permits it.
+
 - Premium, responsive cinema-inspired interface with a curated multi-row home dashboard.
 - Live search suggestions and full movie-title search.
 - Browse trending, popular, currently playing, upcoming and top-rated collections.
@@ -33,7 +35,11 @@ The token is saved in local storage on that browser/device. It is not committed 
 
 TMDB supports text search, discovery filters, movie details and appended detail requests. JMB Cinemas keeps adult results excluded. API availability and rate limits are controlled by TMDB.
 
-## Deploy with GitHub Pages
+## Cloudflare Workers hosting
+
+The production static site is deployed to Cloudflare Workers Static Assets as `jmb-cinemas`. The GitHub repository remains the source-code repository; Cloudflare serves the live website. The Worker adds basic browser security headers.
+
+## Deploy with GitHub Pages (optional)
 
 1. Open the repository settings on GitHub.
 2. Select Pages.
@@ -47,7 +53,7 @@ Movie data and artwork are supplied by The Movie Database (TMDB): https://www.th
 
 Streaming availability data is powered by JustWatch through TMDB. Listings can vary by country and may not cover every service or title. Use the official watch options page to check current availability.
 
-JMB Cinemas is a movie discovery interface. It does not host, copy, upload or distribute copyrighted films. Trailer embeds are provided by YouTube; watch links open official availability information.
+JMB Cinemas is a movie discovery interface. It does not host, copy, upload or distribute copyrighted films. Official trailer embeds are provided by YouTube where embedding is enabled. Most subscription services prohibit third-party embedding, so their availability links may open the provider rather than play inside this site. Full-length playback can be added for videos that the site owner has permission to stream, using a supported hosting/player service.
 
 ## Project structure
 
