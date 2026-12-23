@@ -161,3 +161,12 @@ main{max-width:var(--max);margin:auto;padding:0 36px}.hero-shell{height:480px;ma
  .genre-explore-heading>span{font-size:8px}
  .genre-chip{padding:9px 11px;font-size:9px;gap:10px}
 }
+
+
+/* Installable app controls */
+.install-button{height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:1px solid rgba(240,78,89,.35);border-radius:9px;background:rgba(240,78,89,.1);color:#ffb2b5;font-size:11px;font-weight:850;white-space:nowrap}
+.install-button:hover{background:rgba(240,78,89,.2);color:#fff;border-color:rgba(240,78,89,.7)}
+@media(max-width:760px){
+ .install-button{height:35px;width:35px;justify-content:center;padding:0;font-size:15px}
+ .install-button span{display:none}
+}
