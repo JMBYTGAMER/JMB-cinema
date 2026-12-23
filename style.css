@@ -170,3 +170,25 @@ main{max-width:var(--max);margin:auto;padding:0 36px}.hero-shell{height:480px;ma
  .install-button{height:35px;width:35px;justify-content:center;padding:0;font-size:15px}
  .install-button span{display:none}
 }
+
+
+/* In-site JMB cinema player */
+.trailer-callout{margin:18px 0 4px;padding:16px 18px;border:1px solid rgba(239,104,111,.2);border-radius:12px;background:linear-gradient(110deg,rgba(235,75,88,.09),rgba(255,255,255,.025))}
+.trailer-callout>span{font-size:8px;letter-spacing:.15em;font-weight:900;color:#f28c91}
+.trailer-callout p{margin:7px 0 0;color:#b9bbc4;font-size:11px;line-height:1.6}
+.player-backdrop{position:fixed;inset:0;z-index:120;background:rgba(3,4,8,.96);backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;padding:clamp(0px,3vw,32px)}
+.player-backdrop.hidden{display:none}
+.player-dialog{width:min(1120px,100%);background:#090b11;border:1px solid rgba(255,255,255,.12);border-radius:17px;overflow:hidden;box-shadow:0 28px 100px rgba(0,0,0,.7)}
+.player-topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;border-bottom:1px solid rgba(255,255,255,.08)}
+.player-brand{display:flex;align-items:center;gap:11px}
+.player-brand-mark{width:37px;height:37px;border-radius:10px;background:linear-gradient(145deg,#f04e59,#8e293c);display:grid;place-items:center;font-size:10px;font-weight:950;color:white;letter-spacing:-.05em}
+.player-brand>span:last-child{display:flex;flex-direction:column;gap:4px}
+.player-brand b{font-size:10px;letter-spacing:.13em}
+.player-brand small{font-size:8px;color:#e58b91;letter-spacing:.14em}
+.player-close{width:38px;height:38px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:#171a22;color:#fff;font-size:24px;line-height:1}
+.player-close:hover{background:#8e293c}
+.player-screen{width:100%;aspect-ratio:16/9;background:#000;display:grid;place-items:center}
+.cinema-iframe{display:block;width:100%;height:100%;border:0}
+.player-empty{color:#9a9da8;font-size:12px;text-align:center;padding:25px}
+.player-foot{display:flex;justify-content:space-between;gap:12px;padding:13px 18px;color:#9295a0;font-size:9px}
+@media(max-width:650px){.player-backdrop{padding:0;align-items:center}.player-dialog{border-radius:0;border:0;width:100%;box-shadow:none}.player-topbar{height:57px;padding:0 13px}.player-screen{aspect-ratio:16/9}.player-foot{padding:11px 13px;font-size:8px}}
