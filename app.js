@@ -18,7 +18,7 @@ const DEMO=[
 const GENRES=[{id:28,name:"Action"},{id:12,name:"Adventure"},{id:16,name:"Animation"},{id:35,name:"Comedy"},{id:80,name:"Crime"},{id:18,name:"Drama"},{id:14,name:"Fantasy"},{id:27,name:"Horror"},{id:9648,name:"Mystery"},{id:10749,name:"Romance"},{id:878,name:"Science Fiction"},{id:53,name:"Thriller"}];
 const LANGS={en:"English",ml:"Malayalam",ta:"Tamil",hi:"Hindi",te:"Telugu",kn:"Kannada",ja:"Japanese",ko:"Korean",es:"Spanish",fr:"French",zh:"Chinese"};
 const COUNTRIES={IN:"India",US:"United States",GB:"United Kingdom",CA:"Canada",AU:"Australia"};
-const state={view:"home",movies:DEMO.slice(),page:1,totalPages:1,token:localStorage.getItem("jmb_tmdb_token")||"",genres:GENRES,search:"",genre:"",language:"",year:"",rating:"",region:"IN",sort:"popularity.desc",loading:false,request:0,source:"demo",detail:null,heroMovie:null,shelves:{trending:[],topRated:[],indian:[],nowPlaying:[]},shelvesLoading:false,shelvesRequest:0,searchingSuggestions:false};
+const state={view:"home",movies:DEMO.slice(),page:1,totalPages:1,token:localStorage.getItem("jmb_tmdb_token")||"",genres:GENRES,search:"",genre:"",language:"",year:"",rating:"",region:"IN",sort:"popularity.desc",provider:"",availability:"",providers:[],loading:false,request:0,source:"demo",detail:null,heroMovie:null,shelves:{trending:[],topRated:[],indian:[],nowPlaying:[]},shelvesLoading:false,shelvesRequest:0,searchingSuggestions:false};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const yr=m=>m.release_date?String(m.release_date).slice(0,4):"TBA";
@@ -128,6 +128,21 @@ function renderShelves(){
  renderShelfRow("shelfIndian",state.shelves.indian,"Connect TMDB to explore Malayalam, Tamil, Hindi, Telugu and Kannada films.");
  renderShelfRow("shelfNowPlaying",state.shelves.nowPlaying.length?state.shelves.nowPlaying:DEMO.slice(3,10),"Connect the movie database to see current cinema releases.");
 }
+
+async function loadProviders(){
+ if(!state.token){$("providerFilter").innerHTML='<option value="">Connect database for services</option>';return}
+ const select=$("providerFilter");
+ select.innerHTML='<option value="">Loading services…</option>';
+ try{
+  const data=await api("/watch/providers/movie?watch_region="+encodeURIComponent(state.region)+"&language=en-US");
+  state.providers=(data.results||[]).slice().sort((a,b)=>Number(a.display_priority||999)-Number(b.display_priority||999));
+  select.innerHTML='<option value="">Any service</option>'+state.providers.map(p=>'<option value="'+esc(p.provider_id)+'">'+esc(p.provider_name)+'</option>').join("");
+  select.value=state.provider||"";
+ }catch(e){
+  select.innerHTML='<option value="">Services unavailable</option>';
+  toast("Streaming services could not load for this region.");
+ }
+}
 async function loadHomeShelves(){
  if(state.view!=="home"||state.search)return;
  const request=++state.shelvesRequest;
@@ -189,6 +204,9 @@ function discoverQuery(){
  if(state.language)p.set("with_original_language",state.language);
  if(state.year)p.set("primary_release_year",state.year);
  if(state.rating)p.set("vote_average.gte",state.rating);
+ if(state.provider)p.set("with_watch_providers",state.provider);
+ if(state.availability)p.set("with_watch_monetization_types",state.availability);
+ if(state.provider||state.availability)p.set("watch_region",state.region);
  if(state.view==="india"&&!state.language)p.set("with_original_language","ml|ta|hi|te|kn");
  if(state.view==="top_rated"){p.set("sort_by","vote_average.desc");p.set("vote_count.gte","300")}
  if(state.view==="popular")p.set("sort_by","popularity.desc");
@@ -196,10 +214,11 @@ function discoverQuery(){
 }
 function queryForView(){
  if(state.search)return "/search/movie?include_adult=false&language=en-US&page="+state.page+"&query="+encodeURIComponent(state.search);
- if(state.view==="trending")return "/trending/movie/week?language=en-US&page="+state.page;
- if(state.view==="upcoming")return "/movie/upcoming?region="+state.region+"&language=en-US&page="+state.page;
- if(state.view==="now_playing")return "/movie/now_playing?region="+state.region+"&language=en-US&page="+state.page;
- if(state.view==="popular"&&!state.genre&&!state.language&&!state.year&&!state.rating&&state.sort==="popularity.desc")return "/movie/popular?region="+state.region+"&language=en-US&page="+state.page;
+ const advanced=!!(state.genre||state.language||state.year||state.rating||state.provider||state.availability);
+ if(state.view==="trending"&&!advanced)return "/trending/movie/week?language=en-US&page="+state.page;
+ if(state.view==="upcoming"&&!advanced)return "/movie/upcoming?region="+state.region+"&language=en-US&page="+state.page;
+ if(state.view==="now_playing"&&!advanced)return "/movie/now_playing?region="+state.region+"&language=en-US&page="+state.page;
+ if(state.view==="popular"&&!advanced&&state.sort==="popularity.desc")return "/movie/popular?region="+state.region+"&language=en-US&page="+state.page;
  return discoverQuery();
 }
 async function loadGenres(){
@@ -256,7 +275,7 @@ async function saveToken(){
   const d=await api("/genre/movie/list?language=en");if(!d.genres)throw new Error("The API did not return movie genres.");
   localStorage.setItem("jmb_tmdb_token",token);state.genres=d.genres;populateGenres();
   state.view="home";state.page=1;state.search="";$("searchInput").value="";
-  closeModal("settingsModal");toast("Movie universe connected successfully ✦");await loadMovies(false);loadHomeShelves();
+  closeModal("settingsModal");toast("Movie universe connected successfully ✦");await loadProviders();await loadMovies(false);loadHomeShelves();
  }catch(e){state.token=old;$("settingsStatus").textContent=e.message}
 }
 function toggleSave(m){
@@ -318,7 +337,7 @@ async function showDetails(id){
  }catch(e){renderDetails(movie,movie,null);toast("Extra details could not load. Check your connection.")}
 }
 function changeView(view){
- state.view=view;state.request++;state.loading=false;state.page=1;state.search="";state.genre="";state.language="";state.year="";state.rating="";
+ state.view=view;state.request++;state.loading=false;state.page=1;state.search="";state.genre="";state.language="";state.year="";state.rating="";state.provider="";state.availability="";$("providerFilter").value="";$("availabilityFilter").value="";
  $("searchInput").value="";$("genreFilter").value="";$("languageFilter").value="";$("yearFilter").value="";$("ratingFilter").value="";
  if(view==="india"){state.region="IN";$("regionFilter").value="IN"}
  document.querySelector(".main-nav")?.classList.remove("open");
@@ -351,12 +370,14 @@ $("genreFilter").addEventListener("change",e=>{state.genre=e.target.value;state.
 $("languageFilter").addEventListener("change",e=>{state.language=e.target.value;state.page=1;updateNav();loadMovies(false)});
 $("yearFilter").addEventListener("change",e=>{state.year=e.target.value;state.page=1;loadMovies(false)});
 $("ratingFilter").addEventListener("change",e=>{state.rating=e.target.value;state.page=1;loadMovies(false)});
-$("regionFilter").addEventListener("change",e=>{state.region=e.target.value;state.page=1;loadMovies(false)});
+$("regionFilter").addEventListener("change",e=>{state.region=e.target.value;state.provider="";$("providerFilter").value="";state.page=1;loadProviders();loadMovies(false)});
+$("providerFilter").addEventListener("change",e=>{state.provider=e.target.value;state.page=1;loadMovies(false)});
+$("availabilityFilter").addEventListener("change",e=>{state.availability=e.target.value;state.page=1;loadMovies(false)});
 $("sortFilter").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;loadMovies(false)});
 $("clearFilters").addEventListener("click",()=>{
- state.genre="";state.language="";state.year="";state.rating="";state.sort="popularity.desc";state.region="IN";
- ["genreFilter","languageFilter","yearFilter","ratingFilter"].forEach(id=>$(id).value="");
- $("sortFilter").value=state.sort;$("regionFilter").value="IN";updateNav();loadMovies(false);
+ state.genre="";state.language="";state.year="";state.rating="";state.provider="";state.availability="";state.sort="popularity.desc";state.region="IN";
+ ["genreFilter","languageFilter","yearFilter","ratingFilter","providerFilter","availabilityFilter"].forEach(id=>$(id).value="");
+ $("sortFilter").value=state.sort;$("regionFilter").value="IN";loadProviders();updateNav();loadMovies(false);
 });
 $("resetSearch").addEventListener("click",()=>{
  $("searchInput").value="";state.search="";state.genre="";state.language="";state.year="";state.rating="";
@@ -396,5 +417,5 @@ document.addEventListener("keydown",e=>{
 });
 $("year").textContent=new Date().getFullYear();
 populateGenres();populateYears();updateCount();setHero(DEMO[1]);render();loadHomeShelves();
-if(state.token){$("databaseBanner").classList.add("hidden");loadGenres().then(()=>loadMovies(false))}
+if(state.token){$("databaseBanner").classList.add("hidden");loadGenres().then(()=>loadMovies(false));loadProviders()}
 })();
