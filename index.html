@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#08090d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="application-name" content="JMB CINEMAS">
+  <link rel="manifest" href="./manifest.webmanifest">
   <meta name="description" content="Discover your next movie with JMB Cinemas — a premium movie discovery experience.">
   <title>JMB CINEMAS — Every story starts here</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -27,6 +31,7 @@
     </nav>
     <div class="top-actions">
       <div class="search-area"><label class="search-wrap" for="searchInput"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search movies..." autocomplete="off" aria-controls="searchSuggestions" aria-expanded="false"><kbd>/</kbd></label><div class="search-suggestions hidden" id="searchSuggestions" role="listbox" aria-label="Movie suggestions"></div></div>
+      <button class="install-button hidden" id="installApp" aria-label="Install JMB Cinemas" title="Install JMB Cinemas">↓ <span>Install</span></button>
       <button class="icon-button settings-button" id="openSettings" aria-label="Movie database settings" title="Connect movie database">⚙</button>
       <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
     </div>
