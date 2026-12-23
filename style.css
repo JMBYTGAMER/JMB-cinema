@@ -140,3 +140,24 @@ main{max-width:var(--max);margin:auto;padding:0 36px}.hero-shell{height:480px;ma
  .shelf-row>.movie-card{flex-basis:112px;width:112px}
  .shelf-heading h3{font-size:15px}
 }
+
+
+/* Mood and genre discovery */
+.genre-explore{padding:4px 0 22px;margin-bottom:8px}
+.genre-explore-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+.genre-explore-heading .section-overline{margin:0 0 5px;font-size:8px}
+.genre-explore-heading h3{font-size:19px;letter-spacing:-.03em;margin:0}
+.genre-explore-heading>span{font-size:9px;color:#858995}
+.genre-chip-row{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}
+.genre-chip-row::-webkit-scrollbar{display:none}
+.genre-chip{flex:0 0 auto;display:flex;align-items:center;gap:15px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(120deg,#151821,#101218);color:#c9cbd2;border-radius:9px;padding:10px 13px;font-size:10px;font-weight:750;transition:.2s}
+.genre-chip span{color:#ec7c83}
+.genre-chip:hover,.genre-chip.selected{border-color:rgba(240,78,89,.58);background:rgba(240,78,89,.12);color:#fff}
+.genre-chip-placeholder{font-size:10px;color:#858995;padding:10px}
+@media(min-width:1100px){.filter-panel{grid-template-columns:repeat(4,minmax(140px,1fr))}}
+@media(max-width:760px){
+ .genre-explore{padding-top:0;padding-bottom:17px}
+ .genre-explore-heading h3{font-size:17px}
+ .genre-explore-heading>span{font-size:8px}
+ .genre-chip{padding:9px 11px;font-size:9px;gap:10px}
+}
