@@ -289,14 +289,28 @@ function setHero(m){
 }
 function openSettings(){$("tokenInput").value=state.token;$("settingsStatus").textContent="";$("settingsModal").classList.remove("hidden");document.body.style.overflow="hidden"}
 
-function openCinemaPlayer(youtubeKey,title){
+// Add only direct video URLs that JMB CINEMAS owns or is licensed to stream.
+const MEDIA_LIBRARY={};
+function openCinemaPlayer(source,title){
  const modal=$("playerModal"),screen=$("playerScreen");
- $("playerSubtitle").textContent=(title||"MOVIE TRAILER").toUpperCase();
- screen.innerHTML='<iframe class="cinema-iframe" title="'+esc(title||"Official trailer")+'" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(youtubeKey)+'?autoplay=1&rel=0&modestbranding=1" allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+ $("playerSubtitle").textContent=(title||"JMB CINEMAS").toUpperCase();
+ if(!source){
+  screen.innerHTML='<div class="player-unavailable"><span class="player-unavailable-mark">JMB</span><h2>Not in the JMB library yet</h2><p>This movie has no playable video in the JMB CINEMAS library right now.</p><small>Only videos you own or have permission to stream can be added here.</small></div>';
+ }else{
+  let safe;
+  try{safe=new URL(source,location.href)}catch(e){safe=null}
+  if(!safe||!/^https?:$/.test(safe.protocol)){
+   screen.innerHTML='<div class="player-unavailable"><h2>Video source unavailable</h2><p>The configured video address is not valid.</p></div>';
+  }else{
+   screen.innerHTML='<video class="jmb-video" controls autoplay playsinline preload="metadata" title="'+esc(title||"JMB CINEMAS video")+'"><source src="'+esc(safe.href)+'"></video>';
+   const video=screen.querySelector("video");video.addEventListener("error",()=>{screen.innerHTML='<div class="player-unavailable"><h2>Could not play this video</h2><p>Check the video file URL and its hosting permissions.</p></div>'},{once:true});
+  }
+ }
  modal.classList.remove("hidden");document.body.style.overflow="hidden";
 }
 function closeCinemaPlayer(){
- $("playerModal").classList.add("hidden");$("playerScreen").innerHTML='<div class="player-empty">Choose a movie trailer to start playback.</div>';
+ const video=$("playerScreen").querySelector("video");if(video){video.pause();video.removeAttribute("src");video.load()}
+ $("playerModal").classList.add("hidden");$("playerScreen").innerHTML='<div class="player-empty">Select a movie and press Watch now.</div>';
  if($("detailModal").classList.contains("hidden")&&$("settingsModal").classList.contains("hidden"))document.body.style.overflow="";
 }
 function closeModal(id){$(id).classList.add("hidden");if(id==="detailModal"&&!$("playerModal").classList.contains("hidden"))closeCinemaPlayer();if($("detailModal").classList.contains("hidden")&&$("settingsModal").classList.contains("hidden")&&$("playerModal").classList.contains("hidden"))document.body.style.overflow=""}
@@ -333,25 +347,19 @@ function miniMovies(items){
 function renderDetails(movie,d,providerData){
  const backdropPath=backdrop(d.backdrop_path||d.poster_path),region=providerData?.results?.[state.region]||null;
  const cast=(d.credits?.cast||[]).slice(0,8),directors=(d.credits?.crew||[]).filter(p=>p.job==="Director").slice(0,2);
- const videos=d.videos?.results||[],trailer=videos.find(v=>v.site==="YouTube"&&v.type==="Trailer")||videos.find(v=>v.site==="YouTube");
+ const mediaSource=MEDIA_LIBRARY[String(d.id)]||null;
  const recommended=(d.recommendations?.results||[]).filter(m=>!m.adult),similar=(d.similar?.results||[]).filter(m=>!m.adult),related=recommended.length?recommended:similar;
  const title=esc(d.title||d.original_title||"Movie details");
  $("detailContent").innerHTML=
  '<div class="detail-hero" style="background-image:url('+JSON.stringify(backdropPath||"")+')"><div class="detail-hero-content"><div class="modal-eyebrow">JMB CINEMAS PRESENTS</div><h2>'+title+'</h2><div class="detail-detail-meta"><span class="detail-rating">★ '+Number(d.vote_average||0).toFixed(1)+'/10</span><span>'+esc(yr(d))+'</span><span>'+esc((LANGS[d.original_language]||d.original_language||"").toUpperCase())+'</span><span>'+esc(d.runtime?d.runtime+" min":"")+'</span></div></div></div>'+
  '<div class="detail-body"><p class="detail-overview">'+esc(d.overview||"No description is available for this movie yet.")+'</p>'+
- '<div class="detail-actions"><button class="primary-button" id="trailerButton">▶ Watch trailer</button><a class="secondary-button" href="https://www.themoviedb.org/movie/'+encodeURIComponent(d.id)+'/watch?locale='+encodeURIComponent(state.region)+'" target="_blank" rel="noopener">Official watch options ↗</a><button class="secondary-button" id="detailSave">'+(savedIds().has(String(d.id))?"♥ Saved to my list":"♡ Add to my list")+'</button></div>'+
- '<div id="trailerArea" class="trailer-callout">'+(trailer?'<span>✦ OFFICIAL TRAILER AVAILABLE</span><p>Watch the trailer in the JMB Cinemas player without leaving this page.</p>':'<span>TRAILER NOT AVAILABLE</span><p>This title has no official trailer embed listed right now.</p>')+'</div>'+
+ '<div class="detail-actions"><button class="primary-button" id="watchNowButton">▶ Watch now</button><button class="secondary-button" id="detailSave">'+(savedIds().has(String(d.id))?"♥ Saved to my list":"♡ Add to my list")+'</button></div>'+
+ '<div class="jmb-library-note"><span>JMB CINEMAS PLAYER</span><p>'+(mediaSource?'This title is available in the JMB video library.':'This title is not yet available in the JMB video library.')+'</p></div>'+
  '<div class="detail-facts">'+(directors.length?'<span>DIRECTOR<b>'+esc(directors.map(p=>p.name).join(", "))+'</b></span>':'')+'<span>GENRE<b>'+esc((d.genres||[]).map(g=>g.name).join(" · ")||genreNames(d))+'</b></span><span>RELEASE DATE<b>'+esc(d.release_date||"Not announced")+'</b></span></div>'+
  (cast.length?'<div class="detail-cast"><div class="detail-section-title"><span>THE PEOPLE BEHIND THE STORY</span><b>Top cast</b></div><div class="cast-row">'+cast.map(p=>'<div class="cast-person">'+(p.profile_path?'<img loading="lazy" src="'+esc(IMG+"w185"+p.profile_path)+'" alt="">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(p.name)+'</b><small>'+esc(p.character||"Cast")+'</small></div>').join("")+'</div></div>':'')+
- '<section class="providers-section"><div class="detail-section-title"><span>WHERE TO WATCH</span><b>Availability in '+esc(COUNTRIES[state.region]||state.region)+'</b></div>'+
- (region?(providerGroup("STREAM",region.flatrate)||"")+(providerGroup("FREE / WITH ADS",[].concat(region.free||[],region.ads||[]))||"")+(providerGroup("RENT",region.rent)||"")+(providerGroup("BUY",region.buy)||""):'<p class="provider-empty">No streaming availability is listed for this movie in '+esc(COUNTRIES[state.region]||state.region)+'. Check official watch options for current details.</p>')+
- '<p class="provider-credit">Availability powered by JustWatch via TMDB. <a href="https://www.justwatch.com/" target="_blank" rel="noopener">About JustWatch ↗</a></p></section>'+
  miniMovies(related)+'<div class="detail-facts detail-bottom-facts"><span>DATA SOURCE<b>THE MOVIE DATABASE</b></span><span>CONTENT<b>DISCOVERY ONLY · NOT HOSTED HERE</b></span></div></div>';
  $("detailModal").classList.remove("hidden");document.body.style.overflow="hidden";
- $("trailerButton").addEventListener("click",()=>{
-  if(trailer){openCinemaPlayer(trailer.key,d.title||"Movie trailer");return}
-  $("trailerArea").innerHTML='<span>NO EMBED AVAILABLE</span><p class="settings-help">No official trailer is available to play inside JMB Cinemas for this title.</p>';
- });
+ $("watchNowButton").addEventListener("click",()=>openCinemaPlayer(mediaSource,d.title||"Movie"));
  $("detailSave").addEventListener("click",()=>{toggleSave(d);$("detailSave").textContent=savedIds().has(String(d.id))?"♥ Saved to my list":"♡ Add to my list"});
 }
 async function showDetails(id){
@@ -362,7 +370,7 @@ async function showDetails(id){
  if(!state.token){renderDetails(movie,movie,null);return}
  try{
   const pair=await Promise.all([
-   api("/movie/"+encodeURIComponent(id)+"?language=en-US&append_to_response=videos,credits,recommendations,similar"),
+   api("/movie/"+encodeURIComponent(id)+"?language=en-US&append_to_response=credits,recommendations,similar"),
    api("/movie/"+encodeURIComponent(id)+"/watch/providers")
   ]);
   cache.set(String(id),pair[0]);renderDetails(movie,pair[0],pair[1]);
