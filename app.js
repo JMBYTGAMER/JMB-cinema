@@ -31,7 +31,7 @@ function updateCount(){$("watchCount").textContent=getSaved().length}
 function genreNames(movie){const ids=movie.genre_ids||[];return ids.map(id=>{const found=state.genres.find(g=>Number(g.id)===Number(id));return found?found.name:""}).filter(Boolean).slice(0,2).join(" · ")||"FEATURED FILM"}
 function createCard(movie){
  const saved=savedSet().has(String(movie.id));const poster=posterUrl(movie.poster_path);const title=escapeHtml(movie.title||movie.name||"Untitled");const rating=Number(movie.vote_average||0).toFixed(1);
- return '<article class="movie-card" tabindex="0" role="button" aria-label="View '+title+'" data-open="'+escapeHtml(movie.id)+'"><div class="poster-wrap">'+(poster?'<img loading="lazy" src="'+escapeHtml(poster)+'" alt="'+title+' poster" onerror="this.style.display=\'none\'">':'')+'<div class="poster-fallback"><strong>'+title+'</strong><small>'+escapeHtml(yearOf(movie))+' · JMB CINEMAS</small></div><div class="poster-top"><span class="rating-pill">★ '+rating+'</span><button class="save-button '+(saved?"saved":"")+'" data-save="'+escapeHtml(movie.id)+'" aria-label="'+(saved?"Remove from":"Add to")+' watchlist">'+(saved?"♥":"♡")+'</button></div><div class="poster-overlay"><span>VIEW DETAILS</span><b>↗</b></div></div><div class="movie-info"><h3 class="movie-title">'+title+'</h3><div class="movie-meta"><span>'+escapeHtml(yearOf(movie))+'</span><span class="dot"></span><span class="movie-language">'+escapeHtml((LANGS[movie.original_language]||movie.original_language||"FILM").replace("ENGLISH","EN"))+'</span></div></div></article>';
+ return '<article class="movie-card" tabindex="0" role="button" aria-label="View '+title+'" data-open="'+escapeHtml(movie.id)+'"><div class="poster-wrap">'+(poster?'<img loading="lazy" src="'+escapeHtml(poster)+'" alt="'+title+' poster" onload="this.nextElementSibling.style.display=\'none\'" onerror="this.style.display=\'none\'">':'')+'<div class="poster-fallback"><strong>'+title+'</strong><small>'+escapeHtml(yearOf(movie))+' · JMB CINEMAS</small></div><div class="poster-top"><span class="rating-pill">★ '+rating+'</span><button class="save-button '+(saved?"saved":"")+'" data-save="'+escapeHtml(movie.id)+'" aria-label="'+(saved?"Remove from":"Add to")+' watchlist">'+(saved?"♥":"♡")+'</button></div><div class="poster-overlay"><span>VIEW DETAILS</span><b>↗</b></div></div><div class="movie-info"><h3 class="movie-title">'+title+'</h3><div class="movie-meta"><span>'+escapeHtml(yearOf(movie))+'</span><span class="dot"></span><span class="movie-language">'+escapeHtml((LANGS[movie.original_language]||movie.original_language||"FILM").replace("ENGLISH","EN"))+'</span></div></div></article>';
 }
 function render(){
  let list=state.movies.slice();
@@ -88,7 +88,7 @@ async function loadMovies(append){
 }
 async function loadGenres(){if(!state.token)return;try{const data=await api("/genre/movie/list?language=en");if(data.genres&&data.genres.length){state.genres=data.genres;populateGenres()}}catch(e){toast("Could not load genres: "+e.message)}}
 function changeView(view){
- state.view=view;state.page=1;state.search="";$("searchInput").value="";state.genre="";state.language="";$("genreFilter").value="";$("languageFilter").value="";loadMovies(false);updateNav();$("main-nav")?.classList.remove("open");
+ state.view=view;state.page=1;state.search="";$("searchInput").value="";state.genre="";state.language="";$("genreFilter").value="";$("languageFilter").value="";loadMovies(false);updateNav();document.querySelector(".main-nav")?.classList.remove("open");
 }
 async function showDetails(id){
  const movie=state.movies.find(m=>String(m.id)===String(id))||DEMO.find(m=>String(m.id)===String(id));if(!movie)return;
@@ -128,7 +128,7 @@ $("heroExplore").addEventListener("click",()=>$("catalog").scrollIntoView({behav
 $("heroInfo").addEventListener("click",()=>toast("Discover films, save favourites and use official watch links."));
 $("openSettings").addEventListener("click",openSettings);$("bannerConnect").addEventListener("click",openSettings);$("saveToken").addEventListener("click",saveToken);
 $("removeToken").addEventListener("click",()=>{state.token="";localStorage.removeItem("jmb_tmdb_token");state.view="home";state.search="";$("searchInput").value="";state.movies=DEMO.slice();state.source="demo";closeModal("settingsModal");render();toast("Demo mode enabled")});
-$("mobileMenu").addEventListener("click",()=>$("main-nav")?.classList.toggle("open"));
+$("mobileMenu").addEventListener("click",()=>document.querySelector(".main-nav")?.classList.toggle("open"));
 document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>changeView(button.dataset.view)));
 document.body.addEventListener("click",event=>{
  const save=event.target.closest("[data-save]");if(save){event.stopPropagation();toggleSave(save.dataset.save);return}
@@ -139,6 +139,6 @@ document.body.addEventListener("keydown",event=>{if((event.key==="Enter"||event.
 document.querySelectorAll(".modal-backdrop").forEach(backdrop=>backdrop.addEventListener("click",event=>{if(event.target===backdrop)closeModal(backdrop.id)}));
 document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeModal("detailModal");closeModal("settingsModal")}if(event.key==="/"&&!/input|textarea/i.test(document.activeElement.tagName)){event.preventDefault();$("searchInput").focus()}});
 $("year").textContent=new Date().getFullYear();
-populateGenres();updateCount();render();
+$("heroArt").style.backgroundImage="url("+JSON.stringify(backdropUrl(DEMO[1].backdrop_path))+")";populateGenres();updateCount();render();
 if(state.token){$("databaseBanner").classList.add("hidden");loadGenres().then(()=>loadMovies(false))}
 })();
