@@ -84,3 +84,59 @@ main{max-width:var(--max);margin:auto;padding:0 36px}.hero-shell{height:480px;ma
 .tmdb-credit-logo{display:inline-flex;align-items:center;flex-shrink:0}
 .tmdb-credit-logo img{display:block;width:72px;height:auto}
 @media(max-width:760px){.credits-copy{align-items:flex-start;gap:10px;flex-wrap:wrap}.tmdb-credit-logo img{width:66px}}
+
+
+/* JMB CINEMAS — cinema dashboard and search */
+.search-area{position:relative;flex:0 1 220px;min-width:0}
+.search-area .search-wrap{width:100%}
+.search-suggestions{position:absolute;top:calc(100% + 9px);right:0;width:min(390px,88vw);max-height:420px;overflow:auto;padding:7px;background:#141720;border:1px solid rgba(255,255,255,.13);border-radius:13px;box-shadow:0 22px 65px rgba(0,0,0,.65);z-index:80}
+.search-suggestion{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:8px;border:0;border-radius:8px;background:transparent;color:#fff}
+.search-suggestion:hover,.search-suggestion:focus-visible{background:rgba(255,255,255,.07);outline:none}
+.search-suggestion img,.suggestion-placeholder{width:35px;height:49px;object-fit:cover;border-radius:5px;background:#272b35;flex-shrink:0}
+.suggestion-placeholder{display:grid;place-items:center;color:#ed8b91}
+.search-suggestion>span:nth-child(2){display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.search-suggestion b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-suggestion small{font-size:9px;color:#9296a2}
+.suggestion-arrow{color:#ef858b;font-size:14px}
+.suggestion-message{padding:19px 13px;text-align:center;color:#aeb1ba;font-size:10px}
+.home-shelves{padding:15px 0 22px}
+.shelves-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:6px 0 31px;padding:23px 27px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:radial-gradient(ellipse at 90% 20%,rgba(204,69,83,.16),transparent 42%),linear-gradient(105deg,rgba(25,27,37,.96),rgba(15,17,24,.94))}
+.shelves-intro .section-overline{margin:0 0 8px}
+.shelves-intro h2{margin:0;font-size:clamp(23px,3vw,34px);letter-spacing:-.045em;line-height:1.12}
+.shelves-intro h2 em{font-style:normal;color:#f47779}
+.shelves-intro p:not(.section-overline){font-size:10px;color:#a4a6b0;margin:9px 0 0;line-height:1.6}
+.shelves-live{display:flex;align-items:center;gap:8px;color:#aeb0b9;font-size:8px;letter-spacing:.14em;font-weight:800;white-space:nowrap}
+.shelves-live i{width:6px;height:6px;border-radius:50%;background:#70c79b;box-shadow:0 0 10px #70c79b}
+.shelf-block{margin:0 0 31px}
+.shelf-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:14px}
+.shelf-heading .section-overline{margin:0 0 5px;font-size:8px}
+.shelf-heading h3{margin:0;font-size:20px;letter-spacing:-.035em}
+.shelf-link{border:0;background:none;color:#e99b9f;font-size:10px;font-weight:800;padding:7px 0;white-space:nowrap}
+.shelf-link:hover{color:#fff}
+.shelf-row{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 15px;scrollbar-width:thin;scrollbar-color:#39313a transparent;scroll-snap-type:x mandatory}
+.shelf-row::-webkit-scrollbar{height:5px}
+.shelf-row::-webkit-scrollbar-thumb{background:#39313a;border-radius:10px}
+.shelf-row>.movie-card{flex:0 0 150px;width:150px;scroll-snap-align:start}
+.shelf-row .movie-title{font-size:10px}
+.shelf-placeholder{min-height:115px;min-width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:1px dashed rgba(255,255,255,.12);border-radius:12px;color:#91949f;font-size:10px;padding:20px;text-align:center;background:rgba(255,255,255,.015)}
+.shelf-placeholder .loading-spinner{width:20px;height:20px}
+@media(min-width:1100px){.shelf-row>.movie-card{flex-basis:166px;width:166px}}
+@media(max-width:760px){
+ .search-area{flex:0 1 auto;width:min(42vw,190px)}
+ .search-suggestions{right:-82px;width:min(355px,92vw);max-height:62vh}
+ .shelves-intro{padding:19px 17px;margin-bottom:25px}
+ .shelves-intro h2{font-size:25px}
+ .shelves-live{font-size:7px}
+ .shelf-block{margin-bottom:24px}
+ .shelf-heading h3{font-size:17px}
+ .shelf-row{gap:11px}
+ .shelf-row>.movie-card{flex-basis:122px;width:122px}
+ .shelf-row .movie-title{font-size:9px}
+ .home-shelves{padding-top:10px}
+}
+@media(max-width:390px){
+ .search-area{width:36vw}
+ .shelves-live{display:none}
+ .shelf-row>.movie-card{flex-basis:112px;width:112px}
+ .shelf-heading h3{font-size:15px}
+}
