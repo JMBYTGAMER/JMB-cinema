@@ -76,7 +76,7 @@ function updateNav(){
  document.querySelectorAll(".language-chip").forEach(b=>b.classList.toggle("selected",b.dataset.language===state.language));
 }
 function localFilters(list){
- if(state.search&&!state.token)list=list.filter(m=>(m.title||"").toLowerCase().includes(state.search.toLowerCase()));
+ if(state.search)list=list.filter(m=>(m.title||m.name||"").toLowerCase().includes(state.search.toLowerCase()));
  if(state.genre)list=list.filter(m=>(m.genre_ids||[]).map(Number).includes(Number(state.genre)));
  if(state.language)list=list.filter(m=>m.original_language===state.language);
  if(state.year)list=list.filter(m=>yr(m)===state.year);
@@ -191,7 +191,7 @@ function toggleSave(m){
  if(!m)return;const list=getSaved(),id=String(m.id),at=list.findIndex(x=>String(x.id)===id);
  if(at>=0){list.splice(at,1);toast("Removed from your watchlist")}
  else{
-  list.unshift({id:m.id,title:m.title||m.name||"Saved movie",original_title:m.original_title||m.title||"",overview:m.overview||"",poster_path:m.poster_path||null,backdrop_path:m.backdrop_path||null,release_date:m.release_date||"",vote_average:m.vote_average||0,genre_ids:m.genre_ids||[],original_language:m.original_language||"en"});
+  list.unshift({id:m.id,title:m.title||m.name||"Saved movie",original_title:m.original_title||m.title||"",overview:m.overview||"",poster_path:m.poster_path||null,backdrop_path:m.backdrop_path||null,release_date:m.release_date||"",vote_average:m.vote_average||0,genre_ids:m.genre_ids||((m.genres||[]).map(g=>g.id)),original_language:m.original_language||"en"});
   toast("Added to your watchlist ♥");
  }
  saveSaved(list);updateCount();if(state.view==="watchlist"){state.movies=getSaved();render()}else render();
