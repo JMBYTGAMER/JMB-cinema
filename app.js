@@ -444,6 +444,24 @@ document.addEventListener("keydown",e=>{
  if(e.key==="Escape"){closeModal("detailModal");closeModal("settingsModal")}
  if(e.key==="/"&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();$("searchInput").focus()}
 });
+
+let deferredInstallPrompt=null;
+const installButton=$("installApp");
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();deferredInstallPrompt=event;installButton.classList.remove("hidden");
+});
+installButton.addEventListener("click",async()=>{
+ if(!deferredInstallPrompt){toast("Use your browser menu to add JMB Cinemas to your home screen.");return}
+ deferredInstallPrompt.prompt();
+ const result=await deferredInstallPrompt.userChoice;
+ deferredInstallPrompt=null;installButton.classList.add("hidden");
+ if(result&&result.outcome==="accepted")toast("JMB Cinemas installation started.");
+});
+window.addEventListener("appinstalled",()=>{installButton.classList.add("hidden");toast("JMB Cinemas is installed on this device.")});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
+}
+
 $("year").textContent=new Date().getFullYear();
 populateGenres();populateYears();updateCount();setHero(DEMO[1]);render();loadHomeShelves();
 if(state.token){$("databaseBanner").classList.add("hidden");loadGenres().then(()=>loadMovies(false));loadProviders()}
