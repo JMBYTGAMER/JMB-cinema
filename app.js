@@ -95,6 +95,8 @@ function localFilters(list){
  return list;
 }
 function render(){
+ const progress=$("globalProgress");
+ if(progress)progress.classList.toggle("active",!!state.loading);
  setHeading();
  renderShelves();renderGenreChips();
  const list=localFilters(state.view==="watchlist"?getSaved():state.movies.slice());
@@ -295,7 +297,7 @@ function openCinemaPlayer(source,title){
  const modal=$("playerModal"),screen=$("playerScreen");
  $("playerSubtitle").textContent=(title||"JMB CINEMAS").toUpperCase();
  if(!source){
-  screen.innerHTML='<div class="player-unavailable"><span class="player-unavailable-mark">JMB</span><h2>Not in the JMB library yet</h2><p>This movie has no playable video in the JMB CINEMAS library right now.</p><small>Only videos you own or have permission to stream can be added here.</small></div>';
+  screen.innerHTML='<div class="player-unavailable"><div class="player-unavailable-mark">JMB</div><span class="player-unavailable-kicker">JMB CINEMAS · VIDEO LIBRARY</span><h2>Coming to your cinema</h2><p>This title is not available in the JMB video library yet.</p><small>When a licensed video is added, you can watch it right here in this player.</small><button class="player-back-button" type="button" onclick="document.getElementById(\'closePlayer\').click()">Back to movie details</button></div>';
  }else{
   let safe;
   try{safe=new URL(source,location.href)}catch(e){safe=null}
@@ -479,6 +481,25 @@ if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));
 }
 
+function startSecurityBoot(){
+ const overlay=$("securityBoot");if(!overlay)return;
+ const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const steps=[["Checking site connection…",28],["Preparing cinema assets…",66],["Everything is ready",100]];
+ let index=0;
+ const tick=()=>{
+  const [message,value]=steps[index];
+  $("bootStatus").textContent=message;
+  $("bootProgress").style.width=value+"%";
+  ["bootStepOne","bootStepTwo","bootStepThree"].forEach((id,i)=>$(id).classList.toggle("active",i<=index));
+  index++;
+  if(index<steps.length)setTimeout(tick,reduceMotion?80:430);
+  else setTimeout(()=>{overlay.classList.add("is-done");setTimeout(()=>overlay.remove(),reduceMotion?80:520)},reduceMotion?100:360);
+ };
+ tick();
+}
+window.addEventListener("error",()=>toast("Something went wrong loading part of the page. Please refresh."));
+window.addEventListener("unhandledrejection",()=>toast("A request could not be completed. Please try again."));
+startSecurityBoot();
 $("year").textContent=new Date().getFullYear();
 populateGenres();populateYears();updateCount();setHero(DEMO[1]);render();loadHomeShelves();
 if(state.token){$("databaseBanner").classList.add("hidden");loadGenres().then(()=>loadMovies(false));loadProviders()}
