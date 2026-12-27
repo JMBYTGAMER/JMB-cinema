@@ -317,7 +317,7 @@ async function saveToken(){
   const d=await api("/genre/movie/list?language=en");if(!d.genres)throw new Error("The API did not return movie genres.");
   localStorage.setItem("jmb_tmdb_token",token);state.genres=d.genres;populateGenres();
   state.view="home";state.page=1;state.search="";$("searchInput").value="";
-  closeModal("settingsModal");toast("Movie universe connected successfully ✦");await loadProviders();await loadMovies(false);loadHomeShelves();
+  closeModal("settingsModal");toast("Movie universe connected successfully ✦");await loadMovies(false);loadHomeShelves();
  }catch(e){state.token=old;$("settingsStatus").textContent=e.message}
 }
 function toggleSave(m){
@@ -408,7 +408,7 @@ $("genreFilter").addEventListener("change",e=>{state.genre=e.target.value;state.
 $("languageFilter").addEventListener("change",e=>{state.language=e.target.value;state.page=1;updateNav();loadMovies(false)});
 $("yearFilter").addEventListener("change",e=>{state.year=e.target.value;state.page=1;loadMovies(false)});
 $("ratingFilter").addEventListener("change",e=>{state.rating=e.target.value;state.page=1;loadMovies(false)});
-$("regionFilter").addEventListener("change",e=>{state.region=e.target.value;state.provider="";$("providerFilter").value="";state.page=1;loadProviders();loadMovies(false)});
+$("regionFilter").addEventListener("change",e=>{state.region=e.target.value;state.provider="";$("providerFilter").value="";state.page=1;loadMovies(false)});
 $("providerFilter").addEventListener("change",e=>{state.provider=e.target.value;state.page=1;loadMovies(false)});
 $("availabilityFilter").addEventListener("change",e=>{state.availability=e.target.value;state.page=1;loadMovies(false)});
 $("sortFilter").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;loadMovies(false)});
