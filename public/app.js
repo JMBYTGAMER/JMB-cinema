@@ -150,22 +150,6 @@ function renderGenreChips(){
 }
 
 
-async function loadProviders(){
- if(!state.token){$("providerFilter").innerHTML='<option value="">Connect database for services</option>';return}
- const select=$("providerFilter"),request=++state.providerRequest;
- select.innerHTML='<option value="">Loading services…</option>';
- try{
-  const data=await api("/watch/providers/movie?watch_region="+encodeURIComponent(state.region)+"&language=en-US");
-  if(request!==state.providerRequest)return;
-  state.providers=(data.results||[]).slice().sort((a,b)=>Number(a.display_priority||999)-Number(b.display_priority||999));
-  select.innerHTML='<option value="">Any service</option>'+state.providers.map(p=>'<option value="'+esc(p.provider_id)+'">'+esc(p.provider_name)+'</option>').join("");
-  select.value=state.provider||"";
- }catch(e){
-  if(request!==state.providerRequest)return;
-  select.innerHTML='<option value="">Services unavailable</option>';
-  toast("Streaming services could not load for this region.");
- }
-}
 async function loadHomeShelves(){
  if(state.view!=="home"||state.search)return;
  const request=++state.shelvesRequest;
@@ -227,9 +211,6 @@ function discoverQuery(){
  if(state.language)p.set("with_original_language",state.language);
  if(state.year)p.set("primary_release_year",state.year);
  if(state.rating)p.set("vote_average.gte",state.rating);
- if(state.provider)p.set("with_watch_providers",state.provider);
- if(state.availability)p.set("with_watch_monetization_types",state.availability);
- if(state.provider||state.availability)p.set("watch_region",state.region);
  if(state.view==="india"&&!state.language)p.set("with_original_language","ml|ta|hi|te|kn");
  if(state.view==="top_rated"){p.set("sort_by","vote_average.desc");p.set("vote_count.gte","300")}
  if(state.view==="popular")p.set("sort_by","popularity.desc");
