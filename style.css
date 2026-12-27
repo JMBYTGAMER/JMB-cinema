@@ -337,3 +337,7 @@ img,video,iframe{max-width:100%}
 @media(max-width:340px){.settings-button{display:none}.search-area{width:28vw;flex-basis:28vw}}
 @media(max-height:500px) and (orientation:landscape){.player-topbar{flex-basis:46px;min-height:46px}.player-foot{min-height:34px;padding-block:5px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Do not show external streaming-provider filters: JMB is a discovery and licensed-media player. */
+.filter-panel label:has(#providerFilter),
+.filter-panel label:has(#availabilityFilter){display:none!important}
