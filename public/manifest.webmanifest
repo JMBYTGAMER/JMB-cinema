@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "JMB Cinemas",
+  "short_name": "JMB Cinema",
+  "description": "Discover movies, save favourites and find official places to watch.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
