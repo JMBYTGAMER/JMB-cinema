@@ -32,3 +32,7 @@ The currently connected production deployment was uploaded directly through the 
 
 ## Attribution
 Movie metadata and poster artwork are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+
+## Download the complete source ZIP
+The live Cloudflare Worker provides a source archive at https://movies.jmbhost.qzz.io/source.zip. It contains the public site assets, Worker source, Wrangler configuration and this README.
