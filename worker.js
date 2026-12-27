@@ -20,7 +20,7 @@ function jsonError(message, status = 400) {
 async function proxyTMDB(request, env, ctx, url) {
   if (request.method !== "GET") return jsonError("Only GET requests are accepted.", 405);
   const authorization = request.headers.get("Authorization") || "";
-  if (!/^Bearer\\s+\\S{20,}$/i.test(authorization)) {
+  if (!/^Bearer\s+\S{20,}$/i.test(authorization)) {
     return jsonError("Add your TMDB Read Access Token in JMB CINEMAS settings to load the full movie catalogue.", 401);
   }
   const apiPath = url.pathname.slice("/api/tmdb".length);
