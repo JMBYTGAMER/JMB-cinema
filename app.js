@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const API_BASE="https://api.themoviedb.org/3", IMG="https://image.tmdb.org/t/p/";
+const API_BASE="/api/tmdb", IMG="https://image.tmdb.org/t/p/";
 const DEMO=[
 {id:27205,title:"Inception",original_title:"Inception",overview:"A skilled thief is offered a chance to have his past erased if he can accomplish the impossible: planting an idea in someone's mind.",release_date:"2010-07-15",vote_average:8.4,poster_path:"/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",backdrop_path:"/s3TBrRGB1iav7gFOCNx3H31MoES.jpg",genre_ids:[28,878,12],original_language:"en"},
 {id:157336,title:"Interstellar",original_title:"Interstellar",overview:"When Earth faces an uncertain future, a team of explorers travels beyond this galaxy to discover whether mankind has a future among the stars.",release_date:"2014-11-05",vote_average:8.5,poster_path:"/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",backdrop_path:"/xJHokMbljvjADYdit5fK5VQsXEG.jpg",genre_ids:[12,18,878],original_language:"en"},
