@@ -1,38 +1,39 @@
 # JMB CINEMAS — Cloudflare edition
 
-Production site: https://movies.jmbhost.qzz.io
+Production: https://movies.jmbhost.qzz.io
 
-This project is deployed on Cloudflare Workers with Workers Static Assets. GitHub is used only for source backup; the production site does not rely on GitHub Pages.
+JMB CINEMAS is hosted on Cloudflare Workers Static Assets. GitHub is used as a source backup, not as the production web host.
 
-## Included features
-- Responsive movie discovery layout with horizontal, touch-friendly movie shelves.
-- TMDB movie search, discovery, genres, language and year filters, trending and top-rated lists.
-- Local watchlist and recently viewed titles.
-- Full-screen in-site player for direct video files JMB owns or has permission to stream.
-- Cloudflare Worker API proxy for TMDB catalogue requests, HTTPS security headers and five-minute metadata caching.
-- Custom welcome, loading and 404 screens.
+## Features
+- Mobile-first responsive design with horizontal movie shelves.
+- Trending, popular, movies, TV series and anime discovery.
+- Search, genre, year and sort filters.
+- Movie/series detail pages with overview, rating, genre and cast.
+- Browser-local watchlist.
+- Full-screen in-site video player for videos JMB owns or is licensed to stream.
+- TMDB catalogue proxy through the Cloudflare Worker with metadata caching.
+- Offline shell caching, loading screen and custom 404 page.
 
-## Connect the movie catalogue
-Open JMB CINEMAS, use Settings, and add a TMDB **Read Access Token**. The token is stored in the current browser and sent in an HTTPS Authorization header to this project's Cloudflare Worker. The Worker forwards it to TMDB. Never enter your TMDB account password.
+## TMDB catalogue
+Open Settings on the website and enter a TMDB Read Access Token. The token is saved only in the current browser and sent over HTTPS to the JMB Cloudflare Worker as a bearer token. Do not enter your TMDB password. TMDB supplies discovery metadata and artwork, not full-length film files.
 
-Without a valid token, the site shows its built-in demonstration collection. TMDB provides movie metadata and artwork, not full-length film files. The catalogue can search the titles available in TMDB; it cannot guarantee every film ever made or films that are not listed by TMDB.
+## Licensed video playback
+Add direct video URLs to `MEDIA_LIBRARY` in `public/app.js` only when JMB owns the video or has permission to stream it. Example:
 
-## Video playback
-The Watch Now player plays direct MP4/WebM files configured in `MEDIA_LIBRARY` in `public/app.js`, provided JMB owns them or has permission to stream them. The example JB STREAMS archive uses external third-party video embeds; those sources were not copied into this project. Unlicensed sources are not a reliable or lawful foundation for a public cinema website.
+```js
+const MEDIA_LIBRARY = {
+  "movie:12345": "https://media.example.com/licensed-film.mp4",
+  "tv:67890": "https://media.example.com/licensed-episode.mp4"
+};
+```
 
-Cloudflare Stream and R2 are not enabled on the connected account at the time this bundle was prepared. No paid service was enabled or purchased. To use Cloudflare Stream later, enable it in the Cloudflare dashboard and add its upload/playback integration; do not place a Stream API token in front-end JavaScript.
+The player does not scrape or extract third-party streaming sites. No unlicensed stream mirrors are bundled.
 
-## Deploy with Wrangler
-1. Keep the `public/` folder and `worker.js` and `wrangler.toml` together.
-2. From this folder run `npx wrangler deploy`.
-3. Bind a Cloudflare Workers Static Assets directory from `public/` named `ASSETS`.
-4. Configure the production custom domain in the Cloudflare dashboard.
+## Cloudflare deployment
+`worker.js` proxies TMDB requests at `/api/tmdb/*`. Static files are in `public/`. The Wrangler configuration is in `wrangler.toml`. Production domain: `movies.jmbhost.qzz.io`.
 
-The currently connected production deployment was uploaded directly through the Cloudflare API. This ZIP is a portable source backup and can also be deployed through Wrangler.
+## Download source ZIP
+The live Worker exposes `/source.zip` to download the complete website source and deployment files.
 
 ## Attribution
 Movie metadata and poster artwork are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
-
-
-## Download the complete source ZIP
-The live Cloudflare Worker provides a source archive at https://movies.jmbhost.qzz.io/source.zip. It contains the public site assets, Worker source, Wrangler configuration and this README.
